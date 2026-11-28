@@ -1,0 +1,8 @@
+[Unit]
+Description=Clean up local Telegram Bot API cache
+
+[Service]
+Type=oneshot
+User=drmarkbot
+EnvironmentFile=/etc/dr-markaryan/video-bot.env
+ExecStart=/opt/dr-markaryan-node24/bin/node /opt/dr-markaryan-video-bot/bot/cleanup-bot-api-cache.mjs

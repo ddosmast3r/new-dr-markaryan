@@ -57,3 +57,30 @@ test('only private Telegram invitation starts open access; ordinary starts remai
   assert.equal(hasAccess(f.store, f.config, '11'), true);
   await message('/help'); assert.match(sent.at(-1), /Видеоредактор/);
 });
+
+test('only configured owner can create one-person invitations; invited clients cannot invite others', async (t) => {
+  const f = await fixture(t);
+  f.config.allowedUsers.add('11');
+  f.config.adminUsers = new Set(['11']);
+  const sent = [];
+  const bot = new VideoBot({ ...f, telegram: { send: async (chatId, text, keyboard) => sent.push({ chatId, text, keyboard }) } });
+  const message = (id, text, type = 'private') => bot.handle({ message: { text, from: { id }, chat: { id, type } } });
+  await message(11, '/start');
+  assert.ok(sent.at(-1).keyboard.keyboard.flat().includes('👥 Пригласить'));
+  await message(11, '👥 Пригласить');
+  const token = sent.at(-1).text.match(/start=join_([A-Za-z0-9_-]{32})/)[1];
+  assert.ok(sent.at(-1).keyboard[0][0].url.startsWith('https://t.me/share/url?'));
+  await message(12, `/start join_${token}`);
+  assert.equal(hasAccess(f.store, f.config, '12'), true);
+  assert.equal(sent.at(-1).keyboard.keyboard.flat().includes('👥 Пригласить'), false);
+  await message(12, '/invite');
+  assert.match(sent.at(-1).text, /только владелец/);
+  assert.equal(redeemInvite(f.store, token, '13'), false);
+  const count = () => f.store.db.prepare("select count(*) as n from state where key like 'invite:%'").get().n;
+  const before = count();
+  await message(99, '/invite');
+  await message(11, '/invite', 'group');
+  f.store.state('access:11', 'revoked');
+  await message(11, '/invite');
+  assert.equal(count(), before);
+});

@@ -81,6 +81,8 @@ test('full workflow: original document, multiple pages, preview, publish, edit a
   assert.equal(f.store.get(id).status, 'queued');
   f.store.update(id, { status: 'ready', width: 608, height: 1080, duration: 14 });
   await f.action(1, 'publish');
+  assert.equal(f.store.session(1).step, 'confirmPublish');
+  await f.action(1, 'confirm');
   assert.equal(f.store.get(id).status, 'published');
   assert.equal(f.store.published('home').length, 1);
   assert.equal(f.store.published('video').length, 1);
@@ -93,6 +95,8 @@ test('full workflow: original document, multiple pages, preview, publish, edit a
   await f.message(2, { text: 'Новое название' });
   assert.equal(f.store.get(id).title, 'Подготовка к осмотру');
   await f.action(2, 'publish');
+  assert.equal(f.store.session(2).step, 'confirmPublish');
+  await f.action(2, 'confirm');
   assert.equal(f.store.get(id).title, 'Новое название');
   assert.equal(f.store.get(id).createdBy, '1');
   assert.equal(f.store.get(id).updatedBy, '2');
@@ -103,6 +107,7 @@ test('full workflow: original document, multiple pages, preview, publish, edit a
   assert.equal(f.store.published('video').length, 0);
   assert.equal(f.store.published('home').length, 0);
   await f.action(3, 'publish');
+  await f.action(3, 'confirm');
   assert.equal(f.store.published('home').length, 1);
 });
 
@@ -116,7 +121,7 @@ test('stale callbacks, repeated documents and simultaneous edits cannot duplicat
   f.store.session(1, null);
   await f.callback(1, `open:${id}`); await f.callback(2, `open:${id}`);
   const old = f.store.session(1).nonce;
-  await f.action(1, 'title'); await f.message(1, { text: 'First edit' }); await f.action(1, 'publish');
+  await f.action(1, 'title'); await f.message(1, { text: 'First edit' }); await f.action(1, 'publish'); await f.action(1, 'confirm');
   await f.action(2, 'title'); await f.message(2, { text: 'Second edit' }); await f.action(2, 'publish');
   assert.equal(f.store.get(id).title, 'First edit');
   assert.match(f.sent.at(-1).text, /Другой участник/);
@@ -158,6 +163,7 @@ test('remote mode queues publication and removal without reporting premature suc
   await f.callback(1, `open:${id}`);
   f.config.remote = { host: 'example.test' };
   await f.action(1, 'publish');
+  await f.action(1, 'confirm');
   assert.equal(f.store.get(id).syncPending, true);
   assert.match(f.sent.at(-1).text, /Передаю/);
   assert.ok(!f.sent.at(-1).text.includes('https://'));
@@ -266,4 +272,51 @@ test('network outage retries queued responses without replaying wizard input; up
   await assert.rejects(acceptUpdate(f.store, { handle: async () => { f.store.state('partial', 'bad'); throw new Error('failure'); } }, envelope(4, { text: 'x' })));
   assert.equal(f.store.state('partial'), undefined);
   assert.equal(f.store.state('telegram_offset'), '4');
+});
+
+test('persistent menu opens actions without commands and never becomes draft text', async (t) => {
+  const f = await fixture(t);
+  await f.message(1, { text: '/start' });
+  assert.equal(f.sent.at(-1).keyboard.is_persistent, true);
+  assert.ok(f.sent.at(-1).keyboard.keyboard.flat().includes('➕ Добавить видео'));
+  await f.message(1, { text: '➕ Добавить видео' });
+  assert.match(f.sent.at(-1).text, /документом/);
+  await f.message(1, { document: f.document });
+  await f.message(1, { text: '❓ Помощь' });
+  assert.equal(f.store.session(1).fields.title, '');
+  await f.message(1, { text: '📝 Продолжить' });
+  assert.match(f.sent.at(-1).text, /название/);
+  await f.message(1, { text: '🎬 Видео команды' });
+  assert.ok(Array.isArray(f.sent.at(-1).keyboard));
+  assert.equal(f.store.session(1).fields.title, '');
+  await f.message(1, { text: '✖️ Отменить' });
+  assert.equal(f.store.session(1), null);
+  await f.message(99, { text: '➕ Добавить видео' });
+  assert.equal(f.sent.at(-1).keyboard, undefined);
+  assert.equal(f.store.session(99), null);
+});
+
+test('reply menus and inline controls retain their Telegram markup through the outbox', async (t) => {
+  const f = await fixture(t);
+  const queued = new QueuedTelegram(f.store);
+  const menu = { keyboard: [['➕ Добавить видео']], resize_keyboard: true, is_persistent: true };
+  await queued.send(1, 'Меню', menu);
+  await deliverNext(f.store, f.telegram);
+  assert.deepEqual(f.sent.at(-1).payload.reply_markup, menu);
+  const controls = [[{ text: 'Готово', callback_data: 'done' }]];
+  await queued.send(1, 'Выберите', controls);
+  await deliverNext(f.store, f.telegram);
+  assert.deepEqual(f.sent.at(-1).payload.reply_markup, { inline_keyboard: controls });
+});
+
+test('unavailable preview photo falls back to HTML text with publication controls', async (t) => {
+  const f = await fixture(t);
+  const queued = new QueuedTelegram(f.store);
+  const keyboard = [[{ text: 'Опубликовать', callback_data: 'confirm' }]];
+  await queued.photo(1, '/missing.jpg', '<b>Предпросмотр</b>', keyboard);
+  f.telegram.photo = async () => { throw new Error('TELEGRAM_400'); };
+  await deliverNext(f.store, f.telegram);
+  assert.equal(f.sent.at(-1).payload.parse_mode, 'HTML');
+  assert.deepEqual(f.sent.at(-1).payload.reply_markup.inline_keyboard, keyboard);
+  assert.equal(f.store.nextMessage(), null);
 });

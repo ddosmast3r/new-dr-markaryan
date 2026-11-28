@@ -1,0 +1,3 @@
+# Пример строки для ~/.ssh/authorized_keys пользователя drmarkencoder на encoder.
+# Замените публичный ключ на ключ, сгенерированный на Orange Pi.
+restrict,command="/opt/dr-markaryan-video-encoder/remote-encoder.py",no-agent-forwarding,no-port-forwarding,no-pty,no-X11-forwarding ssh-ed25519 AAAAC3NzaC... orange-pi-video-bot

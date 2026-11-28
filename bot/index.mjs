@@ -41,6 +41,7 @@ async function main() {
       { command: 'cancel', description: 'Отменить текущие изменения' },
       { command: 'id', description: 'Узнать свой Telegram ID' },
       { command: 'help', description: 'Как пользоваться ботом' },
+      { command: 'invite', description: 'Пригласить участника (для владельца)' },
     ] });
     // A killed transcode is safe to restart: unpublished files remain private.
     for (const video of store.list()) {

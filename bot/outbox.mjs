@@ -5,10 +5,10 @@ import { createHash } from 'node:crypto';
 export class QueuedTelegram {
   constructor(store) { this.store = store; }
   async call(method, payload = {}) { this.store.enqueue(method, payload); }
-  send(chatId, text, keyboard) {
-    return this.call('sendMessage', { chat_id: chatId, text, reply_markup: keyboard ? { inline_keyboard: keyboard } : undefined });
+  send(chatId, text, keyboard, { parse_mode } = {}) {
+    return this.call('sendMessage', { chat_id: chatId, text, parse_mode, reply_markup: keyboard ? (Array.isArray(keyboard) ? { inline_keyboard: keyboard } : keyboard) : undefined });
   }
-  photo(chatId, filename) { return this.call('_photo', { chatId, filename }); }
+  photo(chatId, filename, caption, keyboard) { return this.call('_photo', { chatId, filename, caption, keyboard }); }
 }
 
 export async function acceptUpdate(store, bot, update) {
@@ -34,7 +34,14 @@ export async function deliverNext(store, telegram) {
   const message = store.nextMessage();
   if (!message) return false;
   try {
-    if (message.method === '_photo') await telegram.photo(message.data.chatId, message.data.filename);
+    if (message.method === '_photo') {
+      try { await telegram.photo(message.data.chatId, message.data.filename, message.data.caption, message.data.keyboard); }
+      catch (error) {
+        if (!message.data.caption || !['TELEGRAM_400', 'ENOENT'].includes(error.message) && error.code !== 'ENOENT') throw error;
+        await telegram.call('sendMessage', { chat_id: message.data.chatId, text: message.data.caption,
+          parse_mode: 'HTML', reply_markup: { inline_keyboard: message.data.keyboard || [] } });
+      }
+    }
     else await telegram.call(message.method, message.data);
   } catch (error) {
     // Expired callback answers, "message not modified", blocked users and

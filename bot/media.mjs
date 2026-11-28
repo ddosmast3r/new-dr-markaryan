@@ -6,6 +6,7 @@ import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { RemoteEncoder } from './encoder.mjs';
 
 const execute = promisify(execFile);
 const options = { timeout: 30 * 60_000, maxBuffer: 1024 * 1024, env: { PATH: process.env.PATH, LANG: 'C' } };
@@ -74,9 +75,20 @@ export async function processNext({ store, telegram, config, download = download
     const disk = await statfs(directory);
     if (disk.bavail * disk.bsize < video.fileSize * 2 + 128_000_000) throw new Error('DISK_FULL');
     await download(video, source, telegram, config);
-    const metadata = await encode(source, directory);
-    store.update(video.id, { ...metadata, status: 'ready' });
-    await telegram.send(video.chatId, 'Видео обработано, обложка готова. /continue — продолжить текущий черновик, /videos — открыть список.').catch(() => {});
+    if (config.encoder) {
+      const metadata = await new RemoteEncoder(config.encoder).encode(source, directory, video.id);
+      store.update(video.id, { ...metadata, status: 'ready' });
+      await rm(source, { force: true }).catch(() => {});
+    } else {
+      const metadata = await encode(source, directory);
+      store.update(video.id, { ...metadata, status: 'ready' });
+    }
+    await telegram.send(video.chatId, '✅ Видео обработано, обложка готова. Можно продолжить оформление.', {
+      inline_keyboard: [
+        [{ text: '▶️ Продолжить оформление', callback_data: `open:${video.id}` }],
+        [{ text: '🎬 Видео команды', callback_data: 'list:0' }],
+      ],
+    }).catch(() => {});
   } catch {
     // Do not log provider errors: a local API path may contain the token.
     store.update(video.id, { status: 'failed' });

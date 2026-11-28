@@ -23,14 +23,17 @@ export class Telegram {
     }
     return result.result;
   }
-  send(chatId, text, keyboard) {
-    return this.call('sendMessage', { chat_id: chatId, text, reply_markup: keyboard ? { inline_keyboard: keyboard } : undefined });
+  send(chatId, text, keyboard, { parse_mode } = {}) {
+    return this.call('sendMessage', { chat_id: chatId, text, parse_mode, reply_markup: keyboard ? (Array.isArray(keyboard) ? { inline_keyboard: keyboard } : keyboard) : undefined });
   }
-  async photo(chatId, filename) {
+  async photo(chatId, filename, caption, keyboard) {
     const jpeg = await readFile(filename);
     const form = new FormData();
     form.append('chat_id', String(chatId));
     form.append('photo', new Blob([jpeg], { type: 'image/jpeg' }), 'preview.jpg');
+    if (caption) form.append('caption', caption);
+    form.append('parse_mode', 'HTML');
+    if (keyboard) form.append('reply_markup', JSON.stringify({ inline_keyboard: keyboard }));
     return this.call('sendPhoto', form);
   }
 }

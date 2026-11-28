@@ -1,0 +1,9 @@
+[Unit]
+Description=Run Telegram Bot API cache cleanup hourly
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

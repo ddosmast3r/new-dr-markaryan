@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { Brand } from './Header';
-import { ADDRESS, CLINIC } from '@/lib/content';
+import Icon from './Icon';
+import ProDoctorovWidget from './ProDoctorovWidget';
+import { ADDRESS, CLINIC, PRODOCTOROV_REVIEWS } from '@/lib/content';
 import { PERSONAL_DATA_ENABLED } from '@/lib/features';
 import { footerNav } from '@/lib/nav';
 import { servicePages } from '@/lib/pages';
 
-export default function Footer() {
+export default function Footer({ showRating = false }) {
   return (
     <footer className="site-footer">
       <div className="container">
@@ -16,6 +18,14 @@ export default function Footer() {
               <Link key={item.href} href={item.href}>{item.label}</Link>
             ))}
           </nav>
+          {showRating && (
+            <div className="footer-rating">
+              <ProDoctorovWidget variant="rating" />
+              <a href={PRODOCTOROV_REVIEWS} target="_blank" rel="noopener noreferrer" className="footer-rating-link">
+                Отзывы на ПроДокторов<Icon name="arrowRight" width="15" height="15" />
+              </a>
+            </div>
+          )}
         </div>
 
         {/* Отдельные страницы направлений доступны обычными ссылками с любой страницы */}

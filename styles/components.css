@@ -61,6 +61,31 @@
 .dynasty-note strong{display:block;font-family:var(--font-display);font-weight:var(--display-weight);font-size:1.2rem;margin-bottom:.25rem}
 .about-copy p{color:var(--ink-soft);margin-bottom:1.6rem;max-width:50ch}
 .about-copy > p:first-of-type{color:var(--ink)}
+.about-award{width:min(100%,300px);margin-bottom:1.35rem}
+.about-award-controls{display:flex;gap:.3rem;margin-bottom:.6rem}
+.about-award-playback{display:grid;place-items:center;flex:0 0 36px}
+.about-award-years{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem;flex:1}
+.about-award-controls button{
+  min-height:44px;padding:.3rem .1rem;border:1px solid var(--line);border-radius:8px;
+  background:var(--surface);color:var(--ink-soft);font:600 .82rem var(--font-sans),sans-serif;cursor:pointer;
+}
+.about-award-controls button:hover{border-color:var(--brand);color:var(--brand)}
+.about-award-years button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:var(--on-dark)}
+.about-award-controls button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.about-award-card{position:relative}
+.about-award .pd-widget-frame{border-radius:var(--radius-sm)}
+.about-award-link{
+  display:grid;gap:.5rem;padding:.5rem;
+  border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);
+}
+.about-award-link img{display:block;width:100%;height:auto;aspect-ratio:1.41;object-fit:contain}
+.about-award .pd-widget-frame[data-ready="true"] + .about-award-link{
+  grid-template-columns:58px 1fr;align-items:center;margin-top:.4rem;
+}
+.about-award-link:hover{border-color:var(--brand)}
+.about-award-link strong,.about-award-link small{display:block;line-height:1.35}
+.about-award-link strong{font-size:.92rem}
+.about-award-link small{margin-top:.18rem;color:var(--ink-soft)}
 .timeline{list-style:none;margin:0 0 2rem;border-left:2px solid var(--line)}
 .timeline li{display:flex;gap:1.2rem;padding:.7rem 0 .7rem 1.4rem;position:relative}
 .timeline li::before{content:'';position:absolute;left:-7px;top:1.2rem;width:12px;height:12px;border-radius:50%;background:var(--brand);border:3px solid var(--bg)}
@@ -276,14 +301,13 @@
   background:var(--surface);
   color:var(--ink);overflow:hidden;box-shadow:var(--shadow-sm)
 }
-.reviews-intro{display:contents}
-.reviews-panel--with-quotes{align-items:start;column-gap:clamp(1.5rem,3vw,3rem)}
 .reviews-heading .eyebrow{display:flex;align-items:center;gap:.7rem;margin-bottom:1.25rem}
 .reviews-heading .eyebrow>span{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 5px var(--brand-100);flex:none}
 .reviews-heading h2{font-size:clamp(2rem,3.5vw,3.2rem);line-height:1.1;letter-spacing:-.035em}
 .reviews-heading h2>span{color:var(--brand)}
 .reviews-copy{max-width:460px;justify-self:end}
 .reviews-copy>p{color:var(--ink-soft);font-size:1.05rem;line-height:1.7;max-width:40ch;margin-bottom:1.5rem}
+.reviews-copy>p:last-child{margin-bottom:0}
 .reviews-link{gap:1.4rem;min-height:56px;white-space:normal}
 .reviews-link span{text-align:left}
 .reviews-link svg{flex:none;transform:rotate(-40deg);transition:transform .2s var(--ease)}
@@ -314,31 +338,14 @@
   font-weight:400;color:var(--ink);letter-spacing:-.01em
 }
 .medal-label{font-size:.7rem;color:var(--brand-100);text-align:center;line-height:1.2}
-/* Крупная оценка — главный визуальный объект секции, когда она заполнена */
-.rating-block{display:flex;align-items:center;gap:1rem;margin:0 0 1.6rem}
-.rating-num{font-family:var(--font-display);font-weight:var(--display-weight);font-size:clamp(3rem,7vw,4.2rem);line-height:.9;color:var(--ink)}
-.rating-meta{display:flex;flex-direction:column;gap:.25rem}
-.rating-stars{color:var(--brand);font-size:1.15rem;letter-spacing:.12em;line-height:1}
-.rating-meta small{color:var(--ink-soft);font-size:.85rem}
 
-/* Цитаты пациентов */
-.reviews-quotes{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;min-width:0}
-.quote{
-  display:flex;flex-direction:column;gap:1.5rem;margin:0;min-width:0;
-  background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);
-  padding:clamp(1.25rem,2.2vw,2rem)
-}
-.quote blockquote{margin:0;color:var(--ink);line-height:1.7;font-size:1rem;overflow-wrap:break-word}
-.quote blockquote p{margin:0}
-.quote blockquote p+p{margin-top:1rem}
-.quote blockquote p:first-child::before{content:'«'}
-.quote blockquote p:last-child::after{content:'»'}
-.quote figcaption{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;margin-top:auto;padding-top:1.15rem;border-top:1px solid var(--line);color:var(--ink-soft)}
-.quote figcaption strong{color:var(--ink);font-size:.95rem}
-.quote figcaption small{font-size:.82rem}
-.quote--placeholder{justify-content:center;align-items:center;min-height:12rem;gap:1rem;text-align:center;border-style:dashed;background:transparent}
-.quote-slot-label{font-family:var(--font-mono);font-size:.85rem;color:var(--brand)}
-.quote--placeholder p{margin:0;max-width:24ch;color:var(--ink-soft);font-size:1rem;line-height:1.6}
+.pd-widget-frame{display:block;width:100%;border:0}
+.pd-widget-frame[data-ready="false"]{position:absolute;inset:0 auto auto 0;opacity:0;pointer-events:none}
+.reviews-feed{position:relative;grid-column:1/-1;min-width:0}
+.pd-widget-frame--reviews[data-ready="true"] ~ .reviews-feed-links{display:none}
+.reviews-feed-status:not(:empty){margin-bottom:.75rem;color:var(--ink-soft)}
+.reviews-feed-links{display:flex;flex-wrap:wrap;gap:.65rem}
+.reviews-feed-links .btn{min-height:48px;white-space:normal}
 
 /* ---------- Instagram feed preview ---------- */
 .posts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
@@ -459,6 +466,10 @@
 .contacts-actions .btn svg,.contacts-actions .btn img{flex:none}
 .btn-pdr-cta{background:var(--on-dark);color:var(--dark);border-color:var(--on-dark);font-size:1.05rem;padding:1.1rem 1.9rem}
 .btn-pdr-cta:hover{background:var(--brand);color:var(--on-dark);border-color:var(--brand)}
+.contacts-rating{position:relative}
+.contacts-rating .pd-widget-frame--column{border-radius:var(--radius-sm);background:var(--surface)}
+.contacts-rating .contacts-rating-link{width:100%}
+.contacts-rating .pd-widget-frame[data-ready="true"] + .contacts-rating-link{display:none}
 .contacts-row{display:flex;gap:.8rem;flex-wrap:wrap}
 /* Контурные на зелёном: единственная цветная кнопка секции — ПроДокторов,
    это основной сценарий записи. Узнаваемость держит иконка. */

@@ -36,8 +36,10 @@ for (const [engine, browserType, device] of [
     });
 
     async function visit(route) {
-      await page.waitForLoadState('networkidle');
-      const response = await page.goto(base + route, { waitUntil: 'networkidle' });
+      // The visible awards can request another widget while the page is open.
+      // Navigate directly and wait for the UI used by the layout checks.
+      const response = await page.goto(base + route, { waitUntil: 'domcontentloaded' });
+      await page.locator('main h1').waitFor();
       await page.evaluate(() => document.fonts.ready);
       return response;
     }

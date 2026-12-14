@@ -32,11 +32,11 @@ export default function Home() {
         <FirstVisit />
         <About teaser />
         <InstagramFeed items={instagramPosts} />
-        <Reviews showTestimonials />
+        <Reviews showReviewFeed />
         <UploadedVideos slug="home" />
-        <Contacts />
+        <Contacts showProDoctorovWidget />
       </main>
-      <Footer />
+      <Footer showRating />
       <Fab />
     </>
   );

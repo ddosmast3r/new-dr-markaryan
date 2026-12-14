@@ -3,8 +3,15 @@ import Link from 'next/link';
 import Reveal from './Reveal';
 import Icon from './Icon';
 import BookButton from './BookButton';
-import { education } from '@/lib/content';
+import AboutAwards from './AboutAwards';
+import { awards, education } from '@/lib/content';
+import { awardImages } from '@/lib/award-images';
 import { DOCTOR_ROLE } from '@/lib/doctor';
+
+const aboutAwards = [...awards].reverse().map(award => ({
+  ...award,
+  image: awardImages[award.year],
+}));
 
 // level=1 — секция открывает отдельную страницу и её заголовок должен быть H1.
 // teaser — короткая версия для главной: первый абзац и ссылка на /o-vrache,
@@ -62,10 +69,13 @@ export default function About({ level = 2, heading = 'Коротко о себе
           )}
 
           {teaser ? (
-            <div className="about-links">
-              <Link className="btn btn-ghost" href="/o-vrache">Подробнее о враче<Icon name="arrowRight" width="18" height="18" /></Link>
-              <Link className="research-teaser" href="/o-vrache#research"><Icon name="doc" width="20" height="20" /><span>Научная публикация<small>ANZ Journal of Surgery · 2024</small></span><Icon name="arrowRight" width="18" height="18" /></Link>
-            </div>
+            <>
+              <AboutAwards awards={aboutAwards} />
+              <div className="about-links">
+                <Link className="btn btn-ghost" href="/o-vrache">Подробнее о враче<Icon name="arrowRight" width="18" height="18" /></Link>
+                <Link className="research-teaser" href="/o-vrache#research"><Icon name="doc" width="20" height="20" /><span>Научная публикация<small>ANZ Journal of Surgery · 2024</small></span><Icon name="arrowRight" width="18" height="18" /></Link>
+              </div>
+            </>
           ) : (
             <BookButton className="btn btn-primary">Записаться на приём</BookButton>
           )}

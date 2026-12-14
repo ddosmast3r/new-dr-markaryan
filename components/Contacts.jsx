@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Reveal from './Reveal';
 import Icon from './Icon';
 import TrackedLink from './TrackedLink';
+import ProDoctorovWidget from './ProDoctorovWidget';
 import {
   WHATSAPP, TELEGRAM, MAX, PHONE, PHONE_HREF, PRODOCTOROV,
   EMAIL, EMAIL_HREF, ADDRESS, HOURS_TEXT, MAP_URL,
@@ -14,6 +15,7 @@ export default function Contacts({
   heading = 'Приём проктолога в Пятигорске',
   intro = 'Напишите в мессенджер, отвечу сам. Или выберите время на ПроДокторов.',
   level = 2,
+  showProDoctorovWidget = false,
 }) {
   const H = level === 1 ? 'h1' : 'h2';
 
@@ -26,10 +28,20 @@ export default function Contacts({
           <p>{intro}</p>
 
           <div className="contacts-actions">
-            <TrackedLink goal={GOALS.PRODOCTOROV} href={PRODOCTOROV} className="btn btn-pdr-cta" target="_blank" rel="noopener">
-              <Icon name="calendar" width="20" height="20" />
-              Запись через ПроДокторов
-            </TrackedLink>
+            {showProDoctorovWidget ? (
+              <div className="contacts-rating">
+                <ProDoctorovWidget variant="column" />
+                <TrackedLink goal={GOALS.PRODOCTOROV} href={PRODOCTOROV} className="btn btn-on-dark contacts-rating-link" target="_blank" rel="noopener">
+                  Профиль на ПроДокторов
+                  <Icon name="arrowRight" width="18" height="18" />
+                </TrackedLink>
+              </div>
+            ) : (
+              <TrackedLink goal={GOALS.PRODOCTOROV} href={PRODOCTOROV} className="btn btn-pdr-cta" target="_blank" rel="noopener">
+                <Icon name="calendar" width="20" height="20" />
+                Запись через ПроДокторов
+              </TrackedLink>
+            )}
             <div className="contacts-row">
               <TrackedLink goal={GOALS.MAX} href={MAX} className="btn btn-max" target="_blank" rel="noopener">
                 <Image src="/img/max-icon.png" alt="" width={18} height={18} className="max-icon" />MAX

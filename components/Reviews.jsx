@@ -1,59 +1,38 @@
 import Reveal from './Reveal';
 import Icon from './Icon';
-import { awards, reviewQuotes, RATING, PRODOCTOROV_REVIEWS } from '@/lib/content';
+import ProDoctorovWidget from './ProDoctorovWidget';
+import { awards, PRODOCTOROV_REVIEWS, PRODOCTOROV_WRITE_REVIEW } from '@/lib/content';
 
-// Личные отзывы для сайта отделены от оценки и отзывов на ПроДокторов.
-export default function Reviews({ showTestimonials = false }) {
-  const emptySlots = Math.max(0, 3 - reviewQuotes.length);
-
+export default function Reviews({ showReviewFeed = false }) {
   return (
     <section className="section" id="reviews" aria-labelledby="reviews-title">
       <div className="container">
-        <Reveal className={`reviews-panel${showTestimonials ? ' reviews-panel--with-quotes' : ''}`}>
-          <div className="reviews-intro">
-            <div className="reviews-heading">
-              <p className="eyebrow"><span aria-hidden="true" />Отзывы пациентов</p>
-              <h2 id="reviews-title">О приёме{' '}<br /><span>из первых рук</span></h2>
-            </div>
+        <Reveal className="reviews-panel">
+          <div className="reviews-heading">
+            <p className="eyebrow"><span aria-hidden="true" />Отзывы пациентов</p>
+            <h2 id="reviews-title">О приёме{' '}<br /><span>из первых рук</span></h2>
+          </div>
 
-            <div className="reviews-copy">
-              <p>Выбрать врача бывает непросто. Опыт других пациентов поможет лучше представить, как проходит приём.</p>
-              {RATING && (
-                <div className="rating-block">
-                  <strong className="rating-num">{RATING.value}</strong>
-                  <span className="rating-meta">
-                    <span className="rating-stars" aria-hidden="true">★★★★★</span>
-                    <small>по {RATING.count} отзывам на ПроДокторов</small>
-                  </span>
-                </div>
-              )}
-
+          <div className="reviews-copy">
+            <p>Выбрать врача бывает непросто. Опыт других пациентов поможет лучше представить, как проходит приём.</p>
+            {!showReviewFeed && (
               <a href={PRODOCTOROV_REVIEWS} className="btn btn-primary reviews-link" target="_blank" rel="noopener">
                 <span>Читать отзывы на ПроДокторов</span>
                 <Icon name="arrowRight" width="20" height="20" />
               </a>
-            </div>
+            )}
           </div>
 
-          {showTestimonials && (
-            <div className="reviews-quotes">
-              {reviewQuotes.map((review) => (
-                <figure className="quote" key={review.id}>
-                  <blockquote>
-                    {review.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-                  </blockquote>
-                  <figcaption>
-                    <strong>{review.name}</strong>
-                    <small>{review.source}</small>
-                  </figcaption>
-                </figure>
-              ))}
-              {Array.from({ length: emptySlots }, (_, index) => (
-                <div className="quote quote--placeholder" key={`review-slot-${index}`}>
-                  <span className="quote-slot-label">Отзыв {String(reviewQuotes.length + index + 1).padStart(2, '0')}</span>
-                  <p>Здесь появится новая история пациента.</p>
-                </div>
-              ))}
+          {showReviewFeed && (
+            <div className="reviews-feed">
+              <ProDoctorovWidget variant="reviews" />
+              <div className="reviews-feed-links">
+                <a href={PRODOCTOROV_REVIEWS} className="btn btn-primary reviews-link" target="_blank" rel="noopener noreferrer">
+                  <span>Читать отзывы на ПроДокторов</span>
+                  <Icon name="arrowRight" width="18" height="18" />
+                </a>
+                <a href={PRODOCTOROV_WRITE_REVIEW} className="btn btn-ghost" target="_blank" rel="noopener noreferrer">Оставить отзыв</a>
+              </div>
             </div>
           )}
 

@@ -20,5 +20,7 @@
 /private/video-library/
 /bot/__pycache__/
 
-# Keep the camera original local; the optimized publication is in ref/.
+# Keep camera originals local.
 /IMG_9898.MOV
+/IMG_0126.MOV
+/IMG_0267.MOV

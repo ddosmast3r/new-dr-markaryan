@@ -4,6 +4,31 @@ import Procedures from './Procedures';
 import { reels, procedures } from '@/lib/content';
 import { publishedVideos } from '@/lib/video-library.mjs';
 
+const practiceVideos = [
+  {
+    id: 'perianal-itch',
+    title: 'Перианальный зуд',
+    summary: 'Эдуард Маркарян рассказывает о возможных причинах зуда в области заднего прохода.',
+    src: '/video/perianal-itch.mp4',
+    poster: '/video/posters/perianal-itch.webp',
+    width: 720,
+    height: 1280,
+    duration: 30,
+  },
+  {
+    id: 'preparation-for-surgery',
+    title: 'Как хирург готовится к операции',
+    summary: 'Подготовка рук, стерильный халат и перчатки. Затем врач комментирует случай из практики.',
+    src: '/video/preparation-for-surgery.mp4',
+    poster: '/video/posters/preparation-for-surgery.webp',
+    width: 720,
+    height: 1280,
+    duration: 39,
+    sensitive: true,
+    warning: 'Видео содержит кадры хирургического вмешательства',
+  },
+];
+
 // level=1 — секция открывает отдельную страницу и её заголовок
 // должен быть H1; по умолчанию это обычная секция главной.
 export default async function Works({ level = 2, heading = 'Рабочие моменты и полезные материалы' }) {
@@ -21,7 +46,7 @@ export default async function Works({ level = 2, heading = 'Рабочие мо�
           </p>
         </Reveal>
 
-        {uploads.length > 0 && <Procedures items={uploads} />}
+        <Procedures items={[...uploads, ...practiceVideos]} />
         <Reels items={reels} />
 
         <Reveal className="section-head works-subhead">

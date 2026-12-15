@@ -6,7 +6,7 @@ import BookButton from './BookButton';
 // Плавающая кнопка «Записаться» на мобильном (видимость — в CSS).
 // Пока на экране есть своя кнопка записи (первый экран, блок контактов),
 // кнопка прячется: иначе она висит поверх ссылок в карточках услуг.
-const ANCHORS = '.hero-actions, .svc-actions, #contacts, .diag-cta, button.btn';
+const ANCHORS = '.hero-actions, .svc-actions, #contacts, .diag-cta, button.btn, .hero-awards, .about-award';
 
 export default function Fab() {
   // На первом кадре скрываем сразу, без вспышки дублирующей кнопки до того,

@@ -55,6 +55,21 @@
 @media (max-width:560px){
   .header-cta{display:none}
   .burger{margin-left:auto}
+  .about-award{
+    width:100%;padding:clamp(.375rem,2vw,.75rem);
+    border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);
+  }
+  .about-award-controls{gap:.25rem;margin-bottom:.4rem}
+  .about-award-playback{flex-basis:44px}
+  .about-award-years{gap:.2rem}
+  .about-award-card{display:grid;justify-items:center}
+  .about-award-card .pd-widget-frame{max-width:300px}
+  .about-award-link{width:100%;justify-items:center;text-align:center;border:0}
+  .about-award-link img{max-width:300px}
+  .about-award .pd-widget-frame[data-ready="true"] + .about-award-link{
+    grid-template-columns:3.75rem auto;justify-content:center;justify-items:start;
+    gap:.75rem;text-align:left;border-top:1px solid var(--line);border-radius:0;
+  }
   .trust-grid,.cards,.steps,.probe-grid,.posts-grid,
   .proc-grid,.proc-grid--1,.proc-grid--2{grid-template-columns:1fr;max-width:none}
   /* На телефоне одна колонка, поэтому плитка не должна занимать весь экран. */

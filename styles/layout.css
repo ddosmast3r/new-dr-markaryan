@@ -351,8 +351,12 @@
 .hero-awards :focus-visible{outline:2px solid var(--on-dark);outline-offset:2px}
 .hero-awards-track:focus-visible{outline-offset:3px}
 @media(max-width:560px){
-  .hero-awards{margin-inline:.4rem;margin-top:.5rem;padding-top:.5rem}
+  .hero-awards{margin:.65rem .85rem 0;padding-top:.5rem}
+  .hero-awards-controls{gap:.35rem}
+  .hero-awards-controls button{width:44px;height:44px}
   .hero-award{flex-basis:calc((100% - .5rem)/2);min-width:0}
+  .hero-award-thumbnail{height:auto;aspect-ratio:1.41}
+  .hero-award-meta{align-items:center;gap:.2rem}
 }
 
 .award-viewer{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(4,15,15,.97);color:var(--on-dark)}
